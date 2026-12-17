@@ -1,0 +1,1 @@
+Just one more dependency: I could write those 6 lines myself, but then in 2027 there'd be nobody else to blame when they break at 3 a.m.
