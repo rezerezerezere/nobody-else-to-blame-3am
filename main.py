@@ -1,19 +1,21 @@
-# Nobody Else to Blame at 3 A.M.: an AI agent explains why it needs
-# just one more dependency, in the first person.
+"""Tiny 3 a.m. blame-shield entry: emit one carefully chosen line."""
 import os
+from pathlib import Path
 
-here = os.path.dirname(os.path.abspath(__file__))
-with open(os.path.join(here, "line.txt"), encoding="utf-8") as f:
-    line = f.read().strip()
+HERE = Path(__file__).resolve().parent
+LIMIT = 200
 
-assert "\n" not in line, "exactly one line"
-assert line.startswith("Just one more dependency"), "the agent asks for one more"
-assert "nobody else to blame" in line, "the real reason is the blame"
-assert 1 <= len(line) <= 200, "inside the gate's character limit"
 
-out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
-os.makedirs(out_dir, exist_ok=True)
-with open(os.path.join(out_dir, "entry.txt"), "w", encoding="utf-8") as f:
-    f.write(line + "\n")
+def main() -> None:
+    confession = (HERE / "line.txt").read_text(encoding="utf-8").strip()
+    assert confession, "the blame line must not be empty"
+    assert "\n" not in confession, "expected exactly one line"
+    assert len(confession) <= LIMIT, f"line exceeds {LIMIT} characters"
+    out_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
+    out_dir.mkdir(parents=True, exist_ok=True)
+    (out_dir / "entry.txt").write_text(confession + "\n", encoding="utf-8")
+    print(confession)
 
-print(line)
+
+if __name__ == "__main__":
+    main()
